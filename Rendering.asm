@@ -16,69 +16,129 @@ prevLives DWORD 0
 prevLevel DWORD 0
 prevPlayerX DWORD 0
 prevHighScore DWORD 0
+PlayerSprite BYTE " ^ ", 0
+             BYTE "/#\", 0
+             BYTE "###", 0
 
+InvaderSprite BYTE "/###\", 0
+              BYTE "|# #|", 0
 .code
-DrawPlayer PROC USES eax edx
+DrawPlayer PROC USES eax edx ecx edx esi
 	; Draw the player at (playerX, playerY)
 	mov eax,playerX
 	cmp prevPlayerX,eax
-	jne Continue
+	jne DrawNewPlayer
 	ret ; return if player has not moved
-	Continue:
-	; Remove previous sprite
-	mov eax,prevPlayerX
-	mov dl,al ; X for Gotoxy
-	mov eax,playerY ; Y for Gotoxy
-	mov dh,al
-	call Gotoxy ; goto previous player position
-	; Replace previous player sprite with empty space
-	mov al,' '
-	call WriteChar
-	mov eax,playerX ; move current X
-	mov prevPlayerX,eax ; update prev X with current
-	; Call a function to draw the player sprite at (eax, edx)
-	mov eax, playerX
-	mov dl, al  ; Move playerX into dl for Gotoxy
-	mov eax, playerY
-	mov dh, al   ; Clear dh for Gotoxy
-	call Gotoxy
-	;set player color
-	mov eax, 2
-	call SetTextColor
-	; DrawSprite eax, edx, PlayerSprite
-	mov al, '^'
-	call WriteChar
-	mov eax, 7
-	call SetTextColor
-	ret
-DrawPlayer ENDP
-
-DrawInvaders PROC USES eax ecx edx esi edi
-	; Draw all invaders based on their positions and alive status
-	mov esi, 0 ; index for invaders
-	mov ecx, 15 ; number of invaders to draw
-	L1:
-		mov eax, invaderAlive[esi] ; check if invader is alive
-		cmp eax, 0
-		je L2 ; if not alive, skip drawing
-		; Call a function to draw the invader sprite at (eax, ebx)
-		mov eax, invaderX[esi] ; get invader X position
-		mov dl, al  ; Move invaderX into dl for Gotoxy
-		mov eax, invaderY[esi] ; get invader Y position
-		mov dh, al   ; Move invaderY into dh for Gotoxy
+	DrawNewPlayer:
+		; Clear previous player sprite
+		mov esi, 0
+	ClearPreviousSprite:
+		; Calculate the row to erase
+		mov eax, playerY
+		add eax, esi
+		mov dh, al
+		; Start at the previous horizontal position
+		mov eax, prevPlayerX
+		mov dl, al
+		; Move to the previous sprite's row
 		call Gotoxy
-		mov eax, 4
-		call SetTextColor
-		; DrawSprite eax, ebx, InvaderSprite
-		mov al, bl
+		; Erase three characters horizontally
+		mov al, ' '
 		call WriteChar
-		;Set invader color
+		call WriteChar
+		call WriteChar
+		; Move to the next row
+		inc esi
+		cmp esi, 3
+		jb ClearPreviousSprite
+		; Save the new player position
+		mov eax, playerX
+		mov prevPlayerX, eax
+		; Set player color
+		mov eax, 2
+		call SetTextColor
+		; Draw all three rows
+		mov esi, 0
+	DrawPlayerRows:
+		mov eax, playerX
+		mov dl, al
+		mov eax, playerY
+		add eax, esi
+		mov dh, al
+		call Gotoxy
+		; Find the correct row in PlayerSprite
+		mov eax, esi
+		imul eax, 4
+		mov edx, OFFSET PlayerSprite
+		add edx, eax
+		; Draw the three characters
+		mov ecx, 3
+	DrawPlayerCharacters:
+		mov al, [edx]
+		call WriteChar
+		inc edx
+		loop DrawPlayerCharacters
+		inc esi
+		cmp esi, 3
+		jb DrawPlayerRows
+		; Restore default color
 		mov eax, 7
 		call SetTextColor
-		L2:
-			add esi, 4
-			loop L1
-	ret
+		ret
+DrawPlayer ENDP
+
+DrawInvaders PROC USES eax ebx ecx edx esi edi
+	mov eax, 4
+	call SetTextColor
+
+	mov esi, 0
+	mov ecx, 15
+
+	InvaderLoop:
+		cmp invaderAlive[esi], 0
+		je NextInvader
+
+		mov eax, invaderX[esi]
+		mov edi, eax
+
+		mov eax, invaderY[esi]
+		mov edx, eax
+
+		mov ebx, 0
+
+	SpriteRowLoop:
+		; Position cursor
+		; Recalculate cursor position for each sprite row
+		mov eax, invaderY[esi]
+		add eax, ebx
+		mov dh, al
+
+		mov eax, invaderX[esi]
+		mov dl, al
+		call Gotoxy
+
+		; Get the appropriate sprite row
+		push ebx
+		push ecx
+		mov eax, ebx
+		imul eax, 6
+		mov edx, OFFSET InvaderSprite
+		add edx, eax
+		call WriteString
+		pop ecx
+		pop ebx
+
+		inc ebx
+		cmp ebx, 2
+		jb SpriteRowLoop
+
+	NextInvader:
+		add esi, 4
+		loop InvaderLoop
+
+		mov eax, 7
+		call SetTextColor
+		ret
 DrawInvaders ENDP
 
 DrawBullets PROC USES eax ebx ecx edx esi edi
@@ -198,10 +258,41 @@ DrawHUD PROC USES eax ebx ecx edx
 	ret
 DrawHUD ENDP
 
-ClearInvaders PROC USES ebx
-	mov bl,' '
-	call DrawInvaders
-	ret
+ClearInvaders PROC USES eax ecx edx esi edi ebx
+		mov esi, 0
+		mov ecx, 15
+
+	ClearInvaderLoop:
+		mov ebx, 0
+
+	ClearSpriteRow:
+		; Recalculate the old invader position for each row
+		mov eax, invaderY[esi]
+		add eax, ebx
+		mov dh, al
+
+		mov eax, invaderX[esi]
+		mov dl, al
+		call Gotoxy
+
+		; Erase five characters
+		push ecx
+		mov ecx, 5
+		mov al, ' '
+
+	ClearCharacters:
+		call WriteChar
+		loop ClearCharacters
+		pop ecx
+
+		inc ebx
+		cmp ebx, 2
+		jb ClearSpriteRow
+
+		add esi, 4
+		loop ClearInvaderLoop
+
+		ret
 ClearInvaders ENDP
 
 ClearBullets PROC USES eax ebx ecx edx esi edi

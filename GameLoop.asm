@@ -125,7 +125,6 @@ main PROC
     ; Render game
 	call DrawHud
 	call DrawPlayer
-    mov bl,'V' ; Symbol for invaders
 	call DrawInvaders
     call DrawBullets
 
