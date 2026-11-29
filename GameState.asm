@@ -8,7 +8,7 @@ PUBLIC initializeInvaders
 PUBLIC resetGameState
 ;file accesss to varibles 
 PUBLIC playerX, playerY, score, highscore,lives, level, gameStatus
-PUBLIC invaders, invaderX, invaderY, invaderAlive, invaderDirection, remainingInvaders, selectedInvader
+PUBLIC invaders, invaderX, invaderY, invaderAlive, invaderDirection, invaderMoveDown, invaderFullIterCount, remainingInvaders, selectedInvader
 PUBLIC playerBulletSlot, playerBulletX, playerBulletY, playerBulletActive
 PUBLIC invaderBulletSlot, invaderBulletX, invaderBulletY, invaderBulletActive
 PUBLIC screenWidth, screenHeight, screenLeftBound, screenRightBound, screenTopBound, screenBottomBound
@@ -28,6 +28,7 @@ PUBLIC screenWidth, screenHeight, screenLeftBound, screenRightBound, screenTopBo
 	invaderDirection DWORD 1 ; 1 for right, -1 for left
 	invaderMoveDown DWORD 0 ; > 0 for remaining invaders to move down, 0 for stationary
 	selectedInvader DWORD 0
+	invaderFullIterCount DWORD 0 ; Advances 1 every full iteration of invader movement
 	;player bullet
 	playerBulletSlot DWORD 5 DUP(?) ;might be redundant depending on how we implement the bullet system
 	playerBulletX DWORD 5 DUP(?)
@@ -85,61 +86,9 @@ initializeInvaders PROC USES ebx esi edi
 	ret
 initializeInvaders ENDP
 
-moveInvaders PROC USES eax ebx edx esi 
-	cmp remainingInvaders,0 ; return if no invaders left
-	je Return
-	L1:
-	; get current valid invader
-	mov edx, 0 ; setup for div
-	mov eax, selectedInvader
-	mov ebx, 15
-	div ebx ; get modulus of selected invader
-	mov esi, edx
-	imul esi,esi,4
-	mov selectedInvader, edx
+saveGameRenderState PROC
+saveGameRenderState ENDP
 
-	inc selectedInvader ; advance selected for next call
-	cmp invaderAlive[esi],0 ; if invader is dead, go to next invader
-	je L1
-	
-	cmp invaderMoveDown,0
-	jne MoveDown ; move down if queued
-
-	mov eax,invaderDirection
-	add invaderX[esi],eax ; move in x direction
-
-	; check bounds
-	mov eax,screenRightBound
-	cmp invaderX[esi],eax
-	je StartMoveDown ; set move down queue if at right bound
-	mov eax,screenLeftBound
-	cmp invaderX[esi],eax
-	je StartMoveDown ; set move down queue if at left bound
-	jmp Return
-
-	MoveDown:
-	inc invaderY[esi] ; change invader Y coordinate
-	mov eax,playerY
-	cmp invaderY[esi],eax
-	jge GameOver
-	dec invaderMoveDown ; advance invader move down queue
-	jmp Return
-
-	GameOver:
-	mov gameStatus,0
-	ret
-
-	StartMoveDown:
-	neg invaderDirection ; change direction
-	mov eax,remainingInvaders
-	mov invaderMoveDown,eax ; set move down queue
-	mov eax,invaderDirection ; go back in bounds
-	add invaderX[esi],eax
-	jmp Return
-
-	Return:
-	ret
-moveInvaders ENDP
 resetGameState PROC
 	; Reset player position
 	mov playerX, 50

@@ -2,6 +2,7 @@
 .model flat,stdcall
 .stack 4096
 
+; GameState.asm
 EXTERN screenLeftBound:DWORD
 EXTERN screenRightBound:DWORD
 EXTERN screenTopBound:DWORD
@@ -17,6 +18,8 @@ EXTERN invaderX:DWORD
 EXTERN invaderY:DWORD
 EXTERN invaderAlive:DWORD
 EXTERN invaderDirection:DWORD
+EXTERN invaderMoveDown:DWORD
+EXTERN invaderFullIterCount:DWORD
 EXTERN playerBulletX:DWORD
 EXTERN playerBulletY:DWORD
 EXTERN playerBulletActive:DWORD
@@ -32,6 +35,7 @@ EXTERN score:DWORD
 EXTERN highscore:DWORD
 EXTERN lives:DWORD
 EXTERN level:DWORD
+; Rendering.asm
 PUBLIC DrawPlayer
 PUBLIC DrawInvaders
 PUBLIC DrawBullets

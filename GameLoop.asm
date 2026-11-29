@@ -122,6 +122,7 @@ main PROC
     call updateInvaderBullets
 	call moveInvaders
 
+
     ; Render game
 	call DrawHud
 	call DrawPlayer

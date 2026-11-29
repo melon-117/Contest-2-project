@@ -3,8 +3,20 @@
 .stack 4096
 INCLUDE Irvine32.inc
 INCLUDE SpaceGame.inc
+INCLUDELIB Winmm.lib
 PUBLIC resetLogic
 ExitProcess proto,dwExitCode:dword
+
+; Documentation for sound effects: https://learn.microsoft.com/en-us/previous-versions/dd743680(v=vs.85)
+PlaySound PROTO,
+	pszSound:PTR BYTE,
+	hmod:DWORD,
+	fdwSound:DWORD
+
+SND_ASYNC EQU 00001h
+SND_ALIAS EQU 00010000h
+SND_RESOURCE EQU 00040005h
+SND_FILENAME EQU 00020000h
 
 .data
 bulletCount dword 0
@@ -14,6 +26,9 @@ bestShooterOffset dword 0
 bestShooterY dword 0
 currentFireColumn dword 0 
 rowsToCheck dword 0
+deviceConnect byte "DeviceConnect",0
+invaderMoveSound byte "assets/audio/invader_move.wav",0
+
 .code
 playerBulletCollision PROC USES eax ebx ecx edx esi edi ebp
 	; Check for collision between player bullets and invaders
@@ -196,6 +211,75 @@ updateInvaderBullets PROC USES eax esi edi
 	UpdateBulletsDone:
 		ret
 updateInvaderBullets ENDP
+moveInvaders PROC USES eax ebx edx esi 
+	cmp remainingInvaders,0 ; return if no invaders left
+	je Return
+	L1:
+	; get current valid invader
+	mov edx, 0 ; setup for div
+	mov eax, selectedInvader
+	mov ebx, 15
+	div ebx ; get modulus of selected invader
+	mov esi, edx
+	imul esi,esi,4
+	mov selectedInvader, edx
+
+	inc selectedInvader ; advance selected for next call
+
+	mov eax, selectedInvader
+	cmp eax, remainingInvaders
+	jne SkipSound
+	inc invaderFullIterCount
+	mov eax, invaderFullIterCount
+	cmp eax, 7 ; If invaders have gone 8 iterations of movement, play sound
+	jne SkipSound
+	mov invaderFullIterCount, 0 ; reset to 0
+	invoke PlaySound, NULL, NULL, 0 ; Stop previous sound
+	invoke PlaySound, OFFSET invaderMoveSound, NULL, SND_FILENAME OR SND_ASYNC
+
+	SkipSound:
+	cmp invaderAlive[esi],0 ; if invader is dead, go to next invader
+	je L1
+
+	
+	cmp invaderMoveDown,0
+	jne MoveDown ; move down if queued
+
+	mov eax,invaderDirection
+	add invaderX[esi],eax ; move in x direction
+
+	; check bounds
+	mov eax,screenRightBound
+	cmp invaderX[esi],eax
+	je StartMoveDown ; set move down queue if at right bound
+	mov eax,screenLeftBound
+	cmp invaderX[esi],eax
+	je StartMoveDown ; set move down queue if at left bound
+	jmp Return
+
+	MoveDown:
+	inc invaderY[esi] ; change invader Y coordinate
+	mov eax,playerY
+	cmp invaderY[esi],eax
+	jge GameOver
+	dec invaderMoveDown ; advance invader move down queue
+	jmp Return
+
+	GameOver:
+	mov gameStatus,0
+	ret
+
+	StartMoveDown:
+	neg invaderDirection ; change direction
+	mov eax,remainingInvaders
+	mov invaderMoveDown,eax ; set move down queue
+	mov eax,invaderDirection ; go back in bounds
+	add invaderX[esi],eax
+	jmp Return
+
+	Return:
+	ret
+moveInvaders ENDP
 resetLogic PROC 
 	mov bulletCount, 0
 	mov invaderCount, 0
