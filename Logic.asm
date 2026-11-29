@@ -13,7 +13,8 @@ PlaySound PROTO,
 	hmod:DWORD,
 	fdwSound:DWORD
 
-SND_ASYNC EQU 00001h
+SND_NOSTOP EQU 0010h
+SND_ASYNC EQU 0001h
 SND_ALIAS EQU 00010000h
 SND_RESOURCE EQU 00040005h
 SND_FILENAME EQU 00020000h
@@ -26,8 +27,12 @@ bestShooterOffset dword 0
 bestShooterY dword 0
 currentFireColumn dword 0 
 rowsToCheck dword 0
-deviceConnect byte "DeviceConnect",0
+
 invaderMoveSound byte "assets/audio/invader_move.wav",0
+invaderDeathSound byte "assets/audio/invader_death.wav",0
+playerShootSound byte "assets/audio/player_shoot.wav",0
+winSound byte "assets/audio/game_win.wav",0
+loseSound byte "assets/audio/game_over.wav",0
 
 .code
 playerBulletCollision PROC USES eax ebx ecx edx esi edi ebp
@@ -59,6 +64,8 @@ playerBulletCollision PROC USES eax ebx ecx edx esi edi ebp
 			; Collision detected: deactivate bullet and invader
 			mov playerBulletActive[esi], 0 ; deactivate bullet
 			mov invaderAlive[edi], 0 ; deactivate invader
+			; play invader death sound
+			invoke PlaySound, OFFSET invaderDeathSound, NULL, SND_FILENAME OR SND_ASYNC
 			; Update score or other game states
 			add score, 10 ; increase score by 10
 			dec invaderCount ; decrease invader count
@@ -230,12 +237,13 @@ moveInvaders PROC USES eax ebx edx esi
 	cmp eax, remainingInvaders
 	jne SkipSound
 	inc invaderFullIterCount
-	mov eax, invaderFullIterCount
-	cmp eax, 7 ; If invaders have gone 8 iterations of movement, play sound
-	jne SkipSound
+	mov eax, invaders
+	add eax, 5
+	sub eax, remainingInvaders ; (20 - remaining invaders) = full movement iterations for sound to play
+	cmp eax, invaderFullIterCount
+	jae SkipSound
 	mov invaderFullIterCount, 0 ; reset to 0
-	invoke PlaySound, NULL, NULL, 0 ; Stop previous sound
-	invoke PlaySound, OFFSET invaderMoveSound, NULL, SND_FILENAME OR SND_ASYNC
+	invoke PlaySound, OFFSET invaderMoveSound, NULL, SND_FILENAME OR SND_ASYNC OR SND_NOSTOP
 
 	SkipSound:
 	cmp invaderAlive[esi],0 ; if invader is dead, go to next invader
@@ -280,6 +288,18 @@ moveInvaders PROC USES eax ebx edx esi
 	Return:
 	ret
 moveInvaders ENDP
+playShootSound PROC
+	invoke PlaySound, OFFSET playerShootSound, NULL, SND_FILENAME OR SND_ASYNC OR SND_NOSTOP
+	ret
+playShootSound ENDP
+playWinSound PROC
+	invoke PlaySound, OFFSET winSound, NULL, SND_FILENAME OR SND_ASYNC
+	ret
+playWinSound ENDP
+playLoseSound PROC
+	invoke PlaySound, OFFSET loseSound, NULL, SND_FILENAME OR SND_ASYNC
+	ret
+playLoseSound ENDP
 resetLogic PROC 
 	mov bulletCount, 0
 	mov invaderCount, 0

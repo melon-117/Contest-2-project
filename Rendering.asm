@@ -267,11 +267,11 @@ ClearInvaders PROC USES eax ecx edx esi edi ebx
 
 	ClearSpriteRow:
 		; Recalculate the old invader position for each row
-		mov eax, invaderY[esi]
+		mov eax, invaderYOld[esi]
 		add eax, ebx
 		mov dh, al
 
-		mov eax, invaderX[esi]
+		mov eax, invaderXOld[esi]
 		mov dl, al
 		call Gotoxy
 
@@ -299,11 +299,11 @@ ClearBullets PROC USES eax ebx ecx edx esi edi
 	mov esi, 0 ; index for bullets
 	mov ecx, 5 ; number of bullets to draw
 	PlayerBulletLoop:
-		mov ebx, playerBulletActive[esi]
+		mov ebx, playerBulletActiveOld[esi]
 		cmp ebx, 0
 		je SkipPlayerBullet
-		mov eax, playerBulletX[esi]
-		mov ebx, playerBulletY[esi]
+		mov eax, playerBulletXOld[esi]
+		mov ebx, playerBulletYOld[esi]
 		; Draw bullet
 		mov dl, al
 		mov dh, bl
@@ -313,7 +313,7 @@ ClearBullets PROC USES eax ebx ecx edx esi edi
 
 		jmp SkipPlayerBullet
 	DeactivatePlayerBullet:
-		mov playerBulletActive[esi], 0
+		mov playerBulletActiveOld[esi], 0
 	SkipPlayerBullet:
 		add esi, 4
 		loop PlayerBulletLoop
@@ -321,11 +321,11 @@ ClearBullets PROC USES eax ebx ecx edx esi edi
 	mov ecx, 5 ; number of invader bullets to draw
 	InvaderBulletLoop:
 		; DrawSprite eax, ebx, InvaderBulletSprite
-		mov eax, invaderBulletActive[esi] ; check if invader bullet is active
+		mov eax, invaderBulletActiveOld[esi] ; check if invader bullet is active
 		cmp eax, 0
 		je SkipInvaderBullet ; if not active, skip drawing
-		mov eax, invaderBulletX[esi] ; get invader bullet X position
-		mov ebx, invaderBulletY[esi] ; get invader bullet Y position
+		mov eax, invaderBulletXOld[esi] ; get invader bullet X position
+		mov ebx, invaderBulletYOld[esi] ; get invader bullet Y position
 		; Call a function to draw the invader bullet sprite at (eax, ebx)
 		mov dl, al  ; Move invaderBulletX into dl for Gotoxy
 		mov dh, bl   ; Move invaderBulletY into dh for Gotoxy

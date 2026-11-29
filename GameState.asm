@@ -5,12 +5,17 @@
 INCLUDE Irvine32.inc
 ExitProcess proto,dwExitCode:dword
 PUBLIC initializeInvaders
+PUBLIC saveGameRenderState
 PUBLIC resetGameState
 ;file accesss to varibles 
 PUBLIC playerX, playerY, score, highscore,lives, level, gameStatus
-PUBLIC invaders, invaderX, invaderY, invaderAlive, invaderDirection, invaderMoveDown, invaderFullIterCount, remainingInvaders, selectedInvader
+PUBLIC invaders, invaderX, invaderY
+PUBLIC invaderXOld, invaderYOld
+PUBLIC invaderAlive, invaderDirection, invaderMoveDown, invaderFullIterCount, remainingInvaders, selectedInvader
 PUBLIC playerBulletSlot, playerBulletX, playerBulletY, playerBulletActive
+PUBLIC playerBulletActiveOld, playerBulletXOld, playerBulletYOld
 PUBLIC invaderBulletSlot, invaderBulletX, invaderBulletY, invaderBulletActive
+PUBLIC invaderBulletActiveOld, invaderBulletXOld, invaderBulletYOld
 PUBLIC screenWidth, screenHeight, screenLeftBound, screenRightBound, screenTopBound, screenBottomBound
 .data
 	; Define game state variables
@@ -24,6 +29,8 @@ PUBLIC screenWidth, screenHeight, screenLeftBound, screenRightBound, screenTopBo
 	invaders DWORD 15
 	invaderX DWORD 15 DUP(?)
 	invaderY DWORD 15 DUP(?)
+	invaderXOld DWORD 15 DUP(?)
+	invaderYOld DWORD 15 DUP(?)
 	invaderAlive DWORD 15 DUP(1)
 	invaderDirection DWORD 1 ; 1 for right, -1 for left
 	invaderMoveDown DWORD 0 ; > 0 for remaining invaders to move down, 0 for stationary
@@ -33,12 +40,18 @@ PUBLIC screenWidth, screenHeight, screenLeftBound, screenRightBound, screenTopBo
 	playerBulletSlot DWORD 5 DUP(?) ;might be redundant depending on how we implement the bullet system
 	playerBulletX DWORD 5 DUP(?)
 	playerBulletY DWORD 5 DUP(?)
+	playerBulletXOld DWORD 5 DUP(?)
+	playerBulletYOld DWORD 5 DUP(?)
 	playerBulletActive DWORD 5 DUP(0)
+	playerBulletActiveOld DWORD 5 DUP(0)
 	;invader bullet
 	invaderBulletSlot DWORD 5 DUP(?) ;might be redundant depending on how we implement the bullet system
 	invaderBulletX DWORD 5 DUP(?)
 	invaderBulletY DWORD 5 DUP(?)
+	invaderBulletXOld DWORD 5 DUP(?)
+	invaderBulletYOld DWORD 5 DUP(?)
 	invaderBulletActive DWORD 5 DUP(0)
+	invaderBulletActiveOld DWORD 5 DUP(0)
 	;screen dimensioons and boundries
 	screenWidth DWORD 100
 	screenHeight DWORD 30
@@ -86,7 +99,51 @@ initializeInvaders PROC USES ebx esi edi
 	ret
 initializeInvaders ENDP
 
-saveGameRenderState PROC
+saveGameRenderState PROC USES esi edi ecx
+	cld
+	; Copy invaderX and invaderY
+	mov esi, OFFSET invaderX
+	mov edi, OFFSET invaderXOld
+	mov ecx, LENGTHOF invaderX
+	rep movsd
+
+	mov esi, OFFSET invaderY
+	mov edi, OFFSET invaderYOld
+	mov ecx, LENGTHOF invaderY
+	rep movsd
+
+	; Copy player bullet arrays
+	mov esi, OFFSET playerBulletActive
+	mov edi, OFFSET playerBulletActiveOld
+	mov ecx, LENGTHOF playerBulletActive
+	rep movsd
+
+	mov esi, OFFSET playerBulletX
+	mov edi, OFFSET playerBulletXOld
+	mov ecx, LENGTHOF playerBulletX
+	rep movsd
+
+	mov esi, OFFSET playerBulletY
+	mov edi, OFFSET playerBulletYOld
+	mov ecx, LENGTHOF playerBulletY
+	rep movsd
+
+	; Copy invader bullet arrays
+	mov esi, OFFSET invaderBulletActive
+	mov edi, OFFSET invaderBulletActiveOld
+	mov ecx, LENGTHOF invaderBulletActive
+	rep movsd
+
+	mov esi, OFFSET invaderBulletX
+	mov edi, OFFSET invaderBulletXOld
+	mov ecx, LENGTHOF invaderBulletX
+	rep movsd
+
+	mov esi, OFFSET invaderBulletY
+	mov edi, OFFSET invaderBulletYOld
+	mov ecx, LENGTHOF invaderBulletY
+	rep movsd
+	ret
 saveGameRenderState ENDP
 
 resetGameState PROC

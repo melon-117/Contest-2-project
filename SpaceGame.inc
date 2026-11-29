@@ -16,17 +16,25 @@ EXTERN gameStatus:DWORD
 EXTERN invaders:DWORD
 EXTERN invaderX:DWORD
 EXTERN invaderY:DWORD
+EXTERN invaderXOld:DWORD
+EXTERN invaderYOld:DWORD
 EXTERN invaderAlive:DWORD
 EXTERN invaderDirection:DWORD
 EXTERN invaderMoveDown:DWORD
 EXTERN invaderFullIterCount:DWORD
 EXTERN playerBulletX:DWORD
 EXTERN playerBulletY:DWORD
+EXTERN playerBulletXOld:DWORD
+EXTERN playerBulletYOld:DWORD
 EXTERN playerBulletActive:DWORD
+EXTERN playerBulletActiveOld:DWORD
 EXTERN playerBulletSlot:DWORD
 EXTERN invaderBulletX:DWORD
 EXTERN invaderBulletY:DWORD
+EXTERN invaderBulletXOld:DWORD
+EXTERN invaderBulletYOld:DWORD
 EXTERN invaderBulletActive:DWORD
+EXTERN invaderBulletActiveOld:DWORD
 EXTERN invaderBulletSlot:DWORD
 EXTERN remainingInvaders:DWORD
 EXTERN selectedInvader:DWORD
@@ -47,10 +55,16 @@ DrawHUD PROTO STDCALL
 ClearPlayer PROTO STDCALL
 ClearInvaders PROTO STDCALL
 ClearBullets PROTO STDCALL
+; GameState.asm
 initializeInvaders PROTO STDCALL
+saveGameRenderState PROTO STDCALL
+resetGameState PROTO STDCALL
+; Logic.asm
 playerBulletCollision PROTO STDCALL
 invaderBulletCollision PROTO STDCALL
 fireInvaderBullet PROTO STDCALL
 updateInvaderBullets PROTO STDCALL
 moveInvaders PROTO STDCALL
-resetGameState PROTO STDCALL
+playShootSound PROTO STDCALL
+playWinSound PROTO STDCALL
+playLoseSound PROTO STDCALL
