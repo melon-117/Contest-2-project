@@ -38,15 +38,22 @@ playerBulletCollision PROC USES eax ebx ecx edx esi edi ebp
 			mov ebp, invaderY[edi] ; get invader Y position
 			; Check if bullet and invader occupy the same position
 			cmp eax, ecx ; compare bullet X with invader X
-			jne SkipInvaderCollision
-			cmp ebx, ebp ; compare bullet Y with invader Y
-			jne SkipInvaderCollision
+			jb SkipInvaderCollision
+
+			add ecx, 4 ; invader width is 4
+			cmp eax, ecx ; compare bullet Y with invader Y
+			ja SkipInvaderCollision
+
+			inc ebp ; invader height is 1
+			cmp ebx, invaderY[edi] ; compare bullet Y with invader Y
+			jb SkipInvaderCollision
+			cmp ebx, ebp ; compare bullet Y with invader bottom Y
+			ja SkipInvaderCollision
 			; Collision detected: deactivate bullet and invader
 			mov playerBulletActive[esi], 0 ; deactivate bullet
 			mov invaderAlive[edi], 0 ; deactivate invader
 			; Update score or other game states
 			add score, 10 ; increase score by 10
-			dec invaderCount ; decrease invader count
 			dec remainingInvaders
 			cmp remainingInvaders, 0
 			jne nextPlayerBullet
@@ -84,9 +91,15 @@ invaderBulletCollision PROC USES eax ebx ecx edx esi edi ebp
 		mov ecx, playerX ; get player X position
 		mov edx, playerY ; get player Y position
 		cmp eax, ecx ; compare bullet X with player X
-		jne nextInvaderBullet
+		jb nextInvaderBullet
+		add ecx, 2 ; player width is 2
+		cmp eax, ecx ; compare bullet Y with player Y
+		ja nextInvaderBullet
 		cmp ebx, edx ; compare bullet Y with player Y
-		jne nextInvaderBullet
+		jb nextInvaderBullet
+		add edx, 2 ; player height is 2
+		cmp ebx, edx ; compare bullet Y with player bottom Y
+		ja nextInvaderBullet
 		; Collision detected: deactivate bullet and reduce player health or lives
 		mov invaderBulletActive[esi], 0 ; deactivate bullet
 		sub lives, 1 ; decrease player lives by 1
@@ -152,10 +165,12 @@ fireInvaderBullet PROC USES eax ecx esi edi
 		mov esi, bestShooterOffset
 		; Place the bullet just below the invader
 		mov eax, invaderX[esi]
+		add eax, 2 ; center the bullet under the invader
 		mov invaderBulletX[edi], eax
 		mov eax, invaderY[esi]
 		inc eax
 		mov invaderBulletY[edi], eax
+		add eax, 2 ; move bullet down one row
 		; Activate the bullet
 		mov invaderBulletActive[edi], 1
 	AdvanceColumn: 
