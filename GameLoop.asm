@@ -105,9 +105,11 @@ main PROC
 
 	; Loop while ticks are queued
 	AdvTick:
-    ; Clear Screen elements
-    call ClearInvaders
-    call ClearBullets
+    ; Save current game state for rendering so that after it's updated
+    ; the screen can be cleared using the that state before
+    ; rendering the new state to avoid flickering during game logic update
+    call saveGameRenderState
+    
     ; Read user input
 	call ProcessUserInput
 
@@ -121,6 +123,10 @@ main PROC
     call fireInvaderBullet
     call updateInvaderBullets
 	call moveInvaders
+
+    ; Clear Screen elements
+    call ClearInvaders
+    call ClearBullets
 
     ; Render game
 	call DrawHud
@@ -144,6 +150,7 @@ main PROC
         call SetTextColor
         mov edx, offset gameOverText
         call WriteString
+        call playLoseSound
         jmp ShowFinalScore
     GameWon:
         call clrscr
@@ -151,6 +158,7 @@ main PROC
         call SetTextColor
         mov edx, offset gameWonText
         call WriteString
+        call playWinSound
         jmp ShowFinalScore
     ShowFinalScore:
         ; Check whether the current score beats the high score
@@ -286,6 +294,7 @@ fireBullet:
     mov playerBulletActive[esi], 1
     mov playerBulletX[esi], eax
     mov playerBulletY[esi], ebx
+    call playShootSound
     jmp processed
 
 processed:
