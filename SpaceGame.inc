@@ -1,7 +1,3 @@
-.386
-.model flat,stdcall
-.stack 4096
-
 ; GameState.asm
 EXTERN screenLeftBound:DWORD
 EXTERN screenRightBound:DWORD
@@ -43,6 +39,12 @@ EXTERN score:DWORD
 EXTERN highscore:DWORD
 EXTERN lives:DWORD
 EXTERN level:DWORD
+IFNDEF RENDERING_MODULE
+EXTERN explosionX:DWORD
+EXTERN explosionY:DWORD
+EXTERN explosionTimer:DWORD
+EXTERN explosionActive:DWORD
+ENDIF
 ; Rendering.asm
 PUBLIC DrawPlayer
 PUBLIC DrawInvaders
@@ -68,3 +70,7 @@ moveInvaders PROTO STDCALL
 playShootSound PROTO STDCALL
 playWinSound PROTO STDCALL
 playLoseSound PROTO STDCALL
+;explosions
+DrawExplosion PROTO STDCALL
+updateExplosion PROTO STDCALL
+ClearExplosion PROTO STDCALL

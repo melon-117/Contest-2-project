@@ -110,12 +110,16 @@ main PROC
     ; rendering the new state to avoid flickering during game logic update
     call saveGameRenderState
     
+    ;clear previous explosion if active
+    call ClearExplosion
+
     ; Read user input
 	call ProcessUserInput
 
     ; Update game state
     call playerBulletCollision
     call invaderBulletCollision
+    call updateExplosion
     cmp gameStatus, 0
     je GameOver
     cmp gameStatus, 2
@@ -133,6 +137,7 @@ main PROC
 	call DrawPlayer
 	call DrawInvaders
     call DrawBullets
+    call DrawExplosion
 
 	sub totalTick,MSPerTick ; Adjust total ticks when tick complete
 	cmp totalTick,MSPerTick

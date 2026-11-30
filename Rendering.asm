@@ -3,6 +3,7 @@
 .stack 4096
 
 INCLUDE Irvine32.inc
+RENDERING_MODULE EQU 1
 INCLUDE SpaceGame.inc
 ExitProcess proto,dwExitCode:dword
 
@@ -16,12 +17,26 @@ prevLives DWORD 0
 prevLevel DWORD 0
 prevPlayerX DWORD 0
 prevHighScore DWORD 0
+PUBLIC explosionX
+PUBLIC explosionY
+PUBLIC explosionTimer
+PUBLIC explosionActive
+explosionX DWORD 0
+explosionY DWORD 0
+explosionTimer DWORD 0
+explosionActive DWORD 0
 PlayerSprite BYTE " ^ ", 0
              BYTE "/#\", 0
              BYTE "###", 0
 
 InvaderSprite BYTE "/###\", 0
               BYTE "|# #|", 0
+
+ExplosionSprite BYTE " \|/", 0
+                BYTE "--*--", 0
+                BYTE " /|\", 0
+
+
 .code
 DrawPlayer PROC USES eax edx ecx edx esi
 	; Draw the player at (playerX, playerY)
@@ -140,6 +155,90 @@ DrawInvaders PROC USES eax ebx ecx edx esi edi
 		call SetTextColor
 		ret
 DrawInvaders ENDP
+
+DrawExplosion PROC USES eax ebx ecx edx esi
+    ; Only draw if an explosion is active
+    cmp explosionActive, 0
+    je ExplosionDone
+
+    ; Set explosion color
+    mov eax, 14
+    call SetTextColor
+
+    mov esi, 0
+
+	ExplosionRowLoop:
+		; Position cursor at the explosion row
+		mov eax, explosionY
+		add eax, esi
+		mov dh, al
+
+		mov eax, explosionX
+		mov dl, al
+
+		call Gotoxy
+
+		; Get the correct explosion sprite row
+		mov eax, esi
+		imul eax, 6
+		mov edx, OFFSET ExplosionSprite
+		add edx, eax
+
+		; Draw five characters
+		mov ecx, 5
+
+	ExplosionCharacterLoop:
+		mov al, [edx]
+		call WriteChar
+		inc edx
+		loop ExplosionCharacterLoop
+
+		inc esi
+		cmp esi, 3
+		jb ExplosionRowLoop
+
+		; Restore default color
+		mov eax, 7
+		call SetTextColor
+
+	ExplosionDone:
+		ret
+DrawExplosion ENDP
+ClearExplosion PROC USES eax ebx ecx edx esi
+
+    ; Only clear if an explosion is active
+    cmp explosionActive, 0
+    je ClearExplosionDone
+
+    mov esi, 0
+
+	ClearExplosionRow:
+		; Position cursor at the explosion row
+		mov eax, explosionY
+		add eax, esi
+		mov dh, al
+
+		mov eax, explosionX
+		mov dl, al
+
+		call Gotoxy
+
+		; Clear five characters
+		mov ecx, 5
+		mov al, ' '
+
+	ClearExplosionCharacters:
+		call WriteChar
+		loop ClearExplosionCharacters
+
+		inc esi
+		cmp esi, 3
+		jb ClearExplosionRow
+
+	ClearExplosionDone:
+		ret
+
+ClearExplosion ENDP
 
 DrawBullets PROC USES eax ebx ecx edx esi edi
 	; Draw all bullets based on their positions and active status

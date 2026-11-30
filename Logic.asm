@@ -70,6 +70,12 @@ playerBulletCollision PROC USES eax ebx ecx edx esi edi ebp
 			cmp ebx, ebp ; compare bullet Y with invader bottom Y
 			ja SkipInvaderCollision
 			; Collision detected: deactivate bullet and invader
+			mov eax, invaderX[edi]
+			mov explosionX, eax
+			mov eax, invaderY[edi]
+			mov explosionY, eax
+			mov explosionActive, 1
+			mov explosionTimer, 10 ; set explosion timer to 10 ticks
 			mov playerBulletActive[esi], 0 ; deactivate bullet
 			mov invaderAlive[edi], 0 ; deactivate invader
 			; play invader death sound
@@ -190,9 +196,8 @@ fireInvaderBullet PROC USES eax ecx esi edi
 		add eax, 2 ; center the bullet under the invader
 		mov invaderBulletX[edi], eax
 		mov eax, invaderY[esi]
-		inc eax
-		mov invaderBulletY[edi], eax
 		add eax, 2 ; move bullet down one row
+		mov invaderBulletY[edi], eax
 		; Activate the bullet
 		mov invaderBulletActive[edi], 1
 	AdvanceColumn: 
@@ -303,6 +308,17 @@ moveInvaders PROC USES eax ebx edx esi
 	Return:
 	ret
 moveInvaders ENDP
+updateExplosion PROC
+   cmp explosionActive, 0
+   je ExplosionUpdateDone
+   dec explosionTimer
+   cmp explosionTimer, 0
+   jg ExplosionUpdateDone
+   mov explosionActive, 0
+   ExplosionUpdateDone:
+	ret
+updateExplosion ENDP
+
 playShootSound PROC
 	invoke PlaySound, OFFSET playerShootSound, NULL, SND_FILENAME OR SND_ASYNC OR SND_NOSTOP
 	ret
@@ -323,6 +339,10 @@ resetLogic PROC
 	mov bestShooterY, 0
     mov currentFireColumn, 0
 	mov rowsToCheck, 0
+	mov explosionX, 0
+	mov explosionY, 0
+	mov explosionTimer, 0
+	mov explosionActive, 0
     ret
 resetLogic ENDP
 END 
