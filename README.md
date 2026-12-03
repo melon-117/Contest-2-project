@@ -37,11 +37,11 @@ The project was developed using 32-bit x86 Assembly (MASM) in Microsoft Visual S
 
 ## Download and Installation
 
-### Download the Game
+### Download the Game 
 
-[**Download Space Invaders for Windows**](https://github.com/melon-117/Contest-1-project/releases/tag/v1.0)
+[**Download Space Invaders for Windows v2.0**](https://github.com/melon-117/Contest-2-project/releases/tag/v2.0)
 
-1. Download the ZIP file from the GitHub Releases page.
+1. Download the ZIP file from the GitHub Releases page(Make sure to download Version 2.0).
 2. Extract the downloaded ZIP file.
 3. Open the extracted folder.
 4. Double-click `Space_Invaders.exe` to start playing.
