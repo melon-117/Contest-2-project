@@ -39,7 +39,8 @@ The project was developed using 32-bit x86 Assembly (MASM) in Microsoft Visual S
 
 
 ### Game Over Screen
-<img width="1729" height="928" alt="image" src="https://github.com/user-attachments assets/5a3c8467-33f3-4930-98d5-908aeca12eff" />
+<img width="865" height="464" alt="Screenshot 2026-12-02 220708" src="https://github.com/user-attachments/assets/4a95e860-760d-44c2-8856-c88a5866dc29" />
+
 
 
 ## Download and Installation
