@@ -20,20 +20,27 @@ The project was developed using 32-bit x86 Assembly (MASM) in Microsoft Visual S
 - **Scoring System:** Earn points by eliminating invaders.
 - **Lives System:** Lose lives when hit by enemy bullets.
 - **Victory and Game Over Screens:** Win by eliminating all invaders or lose when your lives run out.
-- **Colored Graphics:** Different colors distinguish the player, invaders, bullets, and HUD.
+- **Visual Effects:** Colored graphics and explosion effects distinguish game objects and enhance gameplay.
+- **Sound Effects:** Audio feedback for shooting, enemy movement, enemy destruction, victory, and game over.
+- **Replay Functionality:** Play another round after completing a game.
 
 ## Screenshots
 
 <!-- Add screenshots of your game here -->
 
 ### Gameplay
-<img width="1152" height="620" alt="image" src="https://github.com/user-attachments/assets/3830971f-f89e-4abe-91b5-552f0d4d7b7e" />
+<img width="1726" height="918" alt="image" src="https://github.com/user-attachments/assets/62bf59e9-9df6-4ccd-9d31-d8cec45ecf87" />
+
+### Start Screen
+<img width="863" height="461" alt="Screenshot 2026-12-02 220806" src="https://github.com/user-attachments/assets/c15cc8be-0a3a-4131-906f-b80158153764" />
 
 ### Victory Screen
-<img width="1155" height="617" alt="image" src="https://github.com/user-attachments/assets/e033764e-e5f8-4f5d-969e-34db2333a332" />
+<img width="1735" height="930" alt="image" src="https://github.com/user-attachments/assets/68501ead-861e-4cbb-ab87-53d60d4503fc" />
+
 
 ### Game Over Screen
-<img width="1154" height="620" alt="image" src="https://github.com/user-attachments/assets/5a5c4bf8-c885-43cd-b32e-85d86bc0a1e1" />
+<img width="1729" height="928" alt="image" src="https://github.com/user-attachments assets/5a3c8467-33f3-4930-98d5-908aeca12eff" />
+
 
 ## Download and Installation
 
@@ -41,10 +48,10 @@ The project was developed using 32-bit x86 Assembly (MASM) in Microsoft Visual S
 
 [**Download Space Invaders for Windows v2.0**](https://github.com/melon-117/Contest-2-project/releases/tag/v2.0)
 
-1. Download the ZIP file from the GitHub Releases page(Make sure to download Version 2.0).
-2. Extract the downloaded ZIP file.
-3. Open the extracted folder.
-4. Double-click `Space_Invaders.exe` to start playing.
+1. Download Space_Invaders_v2.0_Windows.zip from the GitHub Releases page.
+2. Extract the ZIP file.
+3. Open the extracted Space_Invaders_v2.0 folder.
+4. Double-click Space_Invaders.exe to start playing.
 
 ### System Requirements
 
